@@ -27,20 +27,20 @@ h1{font-size:clamp(22px,3.5vw,30px);margin:0;letter-spacing:-.4px}
 .stack{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
 .note{position:relative;background:var(--c);border-radius:3px;box-shadow:0 2px 6px rgba(0,0,0,.12);transition:transform .15s,box-shadow .15s}
 .note:hover,.note:focus-within{transform:scale(1.02);box-shadow:0 8px 18px rgba(0,0,0,.2);z-index:2}
-.note textarea{display:block;width:100%;min-height:92px;border:0;outline:0;resize:none;background:transparent;color:#000;padding:12px 12px 36px;font:16px/1.35 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;overflow:hidden}
+.note textarea{display:block;width:100%;min-height:92px;border:0;outline:0;resize:none;background:transparent;color:#000;padding:12px 12px 40px;font:16px/1.35 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;overflow:hidden}
 .note textarea::placeholder{color:#000;opacity:.45}
 .note textarea[readonly]{cursor:default}
-.note .by{position:absolute;left:12px;bottom:10px;font:11px system-ui,sans-serif;color:#000;opacity:.7;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.note .acts{position:absolute;right:8px;bottom:6px;display:flex;gap:6px}
+.note .by{position:absolute;left:12px;bottom:12px;font:11px system-ui,sans-serif;color:#000;opacity:.7;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.note .acts{position:absolute;right:8px;bottom:6px;display:flex;gap:6px;align-items:center}
 .note .x{border:1px solid rgba(0,0,0,.25);border-radius:999px;background:rgba(255,255,255,.6);cursor:pointer;font:12px system-ui,sans-serif;color:#000;opacity:.85;padding:3px 10px}
 .note .x:hover{opacity:1;background:#fff}
-.note .x:disabled{cursor:default;opacity:.6}
-.note .sv{background:#000;color:#fff;border-color:#000;opacity:1}
-.note .sv:hover{background:#222}
+.note .sv{display:inline-flex;align-items:center;justify-content:center;width:30px;height:26px;padding:0;border-radius:6px;background:rgba(255,255,255,.75);opacity:.4;transition:opacity .15s,background .15s}
+.note .sv svg{display:block;width:17px;height:17px}
+.note .sv:hover{opacity:1;background:#fff}
+.note .sv.on{opacity:1;background:#fff;border-color:#000}
+.note .sv:disabled{cursor:default;opacity:.35}
 .blank{opacity:.7}
 .blank:focus-within,.blank.has{opacity:1}
-.blank .acts{display:none}
-.blank:focus-within .acts,.blank.has .acts{display:flex}
 #status{color:var(--mute);font-size:14px;max-width:640px}
 </style>
 </head>
@@ -48,7 +48,7 @@ h1{font-size:clamp(22px,3.5vw,30px);margin:0;letter-spacing:-.4px}
 <main>
   <header>
     <h1>Painel de ideias</h1>
-    <span class="hint">Insira seu nome, escreva sua ideia no post-it e clique em Salvar</span>
+    <span class="hint">Insira seu nome, escreva sua ideia no post-it e clique no disquete para salvar</span>
     <div class="tools">
       <label>Seu nome <input id="who" maxlength="30" placeholder="obrigatório"></label>
       <button id="adm" hidden>Organizadora</button>
@@ -77,6 +77,7 @@ const TOPICS=['Confiança','Conflito','Compromisso','Responsabilização','Resul
 const TITLE=['#0e9aa7','#ff8a71','#f5b335','#3cb08a','#1b2a41'];
 const COLORS=['#cdeef0','#ffdcd3','#fff0c2','#d3efe3','#d9deea'];
 const MIN=25;
+const DISK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M7 3v6h9V3"/><rect x="7" y="14" width="10" height="7"/></svg>';
 let notes=[],cfg={topics:[]},pend=false,db;
 const heads=[],stacks=[],blanks=[];
 let isAdmin=false;try{isAdmin=sessionStorage.getItem('adm')==='1';}catch(e){}
@@ -94,30 +95,43 @@ function needName(){
   setTimeout(()=>w.focus(),0);
 }
 function release(){const a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur();}
+function saveBtn(){
+  const b=h('button','x sv');
+  b.type='button';b.title='Salvar';b.setAttribute('aria-label','Salvar');
+  b.innerHTML=DISK;
+  return b;
+}
 
 function blank(k){
   const n=h('div','note blank');
   const t=h('textarea');t.placeholder='Escreva sua ideia…';t.maxLength=300;
   const acts=h('div','acts');
-  const b=h('button','x sv','Salvar');b.title='Salvar este post-it';
+  const b=saveBtn();
   acts.appendChild(b);
 
   const save=async()=>{
     const text=t.value.trim();if(!text)return;
     if(!name()){needName();return;}
-    rem();t.readOnly=true;b.disabled=true;b.textContent='Salvando…';
+    rem();t.readOnly=true;b.disabled=true;
     try{
       await addDoc(collection(db,'notes'),{topic:k,text,author:name(),authorId:me,ts:Date.now()});
-      t.value='';fit(t);n.classList.remove('has');
+      t.value='';fit(t);n.classList.remove('has');b.classList.remove('on');
     }catch(e){alert('Não foi possível salvar o post-it.');}
-    t.readOnly=false;b.disabled=false;b.textContent='Salvar';
+    t.readOnly=false;b.disabled=false;
     release();
   };
 
   t.onfocus=()=>{if(!name()){t.blur();needName();}};
-  t.oninput=()=>{fit(t);n.classList.toggle('has',!!t.value.trim());};
+  t.oninput=()=>{
+    fit(t);
+    const has=!!t.value.trim();
+    n.classList.toggle('has',has);b.classList.toggle('on',has);
+  };
   t.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();save();}};
-  b.onclick=save;
+  b.onclick=()=>{
+    if(!name()){needName();return;}
+    save();
+  };
 
   n.append(t,acts);return n;
 }
@@ -131,20 +145,20 @@ function noteEl(x){
   n.appendChild(h('div','by',x.author||'Anônimo'));
   if(can){
     const acts=h('div','acts');
-    const sv=h('button','x sv','Salvar');sv.title='Salvar alterações';sv.hidden=true;
-    const del=h('button','x','Excluir');del.title='Excluir este post-it';
+    const sv=saveBtn();
+    const del=h('button','x','Excluir');del.type='button';del.title='Excluir este post-it';
 
     const save=async()=>{
       const v=t.value.trim();
-      if(!v||v===x.text){sv.hidden=true;return;}
-      sv.disabled=true;sv.textContent='Salvando…';
+      if(!v||v===x.text)return;
+      sv.disabled=true;
       try{await updateDoc(doc(db,'notes',x.id),{text:v});}
-      catch(e){alert('Não foi possível salvar as alterações.');sv.disabled=false;sv.textContent='Salvar';return;}
-      sv.disabled=false;sv.textContent='Salvar';sv.hidden=true;
+      catch(e){alert('Não foi possível salvar as alterações.');sv.disabled=false;return;}
+      sv.disabled=false;sv.classList.remove('on');
       release();
     };
 
-    t.oninput=()=>{fit(t);const v=t.value.trim();sv.hidden=!(v&&v!==x.text);};
+    t.oninput=()=>{fit(t);const v=t.value.trim();sv.classList.toggle('on',!!(v&&v!==x.text));};
     t.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();save();}};
     sv.onclick=save;
     del.onclick=async()=>{
