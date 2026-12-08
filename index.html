@@ -106,31 +106,58 @@ h1{
 .tools button.primary:disabled{opacity:.6;cursor:default}
 
 /* =====================================================
-   COLUNAS E ALINHAMENTO HORIZONTAL
+   ESTRUTURA PRINCIPAL
    ===================================================== */
 
 #cols{
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  overflow-x:auto;
+  padding:8px 4px;
+}
+
+/* Cabeçalhos das cinco colunas */
+
+#headers{
   display:grid;
   grid-template-columns:repeat(5,minmax(190px,1fr));
   gap:14px;
-  align-items:start;
-  overflow-x:auto;
-  padding:8px 4px 8px;
-}
-
-@media (max-width:900px){
-  #cols{
-    grid-template-columns:repeat(5,230px);
-  }
-}
-
-.col{
+  align-items:stretch;
   min-width:0;
-  display:flex;
-  flex-direction:column;
 }
 
-/* Cabeçalhos com altura uniforme */
+/* Grade compartilhada dos post-its */
+
+#rows{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(190px,1fr));
+  column-gap:14px;
+  row-gap:12px;
+  align-items:stretch;
+  grid-auto-flow:row;
+  min-width:0;
+}
+
+@media(max-width:900px){
+
+  #cols{
+    overflow-x:auto;
+  }
+
+  #headers,
+  #rows{
+    grid-template-columns:repeat(5,230px);
+    min-width:max-content;
+  }
+
+}
+
+/* =====================================================
+   CABEÇALHOS
+   ===================================================== */
+
 .head{
   border-top:5px solid var(--b);
   padding:10px 2px 12px;
@@ -160,21 +187,21 @@ h1{
   font-weight:500;
 }
 
-/* Pilhas de post-its */
-.stack{
-  display:flex;
-  flex-direction:column;
-  gap:12px;
-  margin-bottom:12px;
-}
+/* =====================================================
+   POST-ITS
+   ===================================================== */
 
-/* Post-its sem deslocamento por escala */
 .note{
   position:relative;
+  width:100%;
+  min-width:0;
+  min-height:92px;
+  height:100%;
   background:var(--c);
   border-radius:3px;
   box-shadow:0 2px 6px rgba(0,0,0,.12);
   transition:box-shadow .15s;
+  align-self:stretch;
 }
 
 .note:hover,
@@ -187,6 +214,7 @@ h1{
   display:block;
   width:100%;
   min-height:92px;
+  height:100%;
   border:0;
   outline:0;
   resize:none;
@@ -256,10 +284,12 @@ h1{
   font-size:14px;
   max-width:640px;
 }
+
 </style>
 </head>
 
 <body>
+
 <main>
 
   <header>
@@ -270,6 +300,7 @@ h1{
     </span>
 
     <div class="tools">
+
       <label>
         Seu nome
         <input id="who" maxlength="30" placeholder="obrigatório">
@@ -280,11 +311,16 @@ h1{
       </button>
 
       <button id="adm" hidden>Organizadora</button>
+
     </div>
   </header>
 
   <div id="status">Carregando…</div>
-  <div id="cols" hidden></div>
+
+  <div id="cols" hidden>
+    <div id="headers"></div>
+    <div id="rows"></div>
+  </div>
 
 </main>
 
@@ -305,6 +341,10 @@ import {
   onSnapshot
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+
+/* =====================================================
+   FIREBASE
+   ===================================================== */
 
 const firebaseConfig = {
   apiKey: "AIzaSyBFBxOCb8-SZe43sOtrCfgQt2rFOPi9q8Q",
@@ -351,8 +391,6 @@ let pend = false;
 let db;
 
 const heads = [];
-const stacks = [];
-const blanks = [];
 
 let isAdmin = false;
 
@@ -368,6 +406,10 @@ try{
 }catch(e){}
 
 
+/* =====================================================
+   FUNÇÕES AUXILIARES
+   ===================================================== */
+
 function h(t,c,x){
   const e = document.createElement(t);
   if(c)e.className = c;
@@ -375,17 +417,14 @@ function h(t,c,x){
   return e;
 }
 
-
 function fit(t){
   t.style.height = 'auto';
   t.style.height = Math.max(92,t.scrollHeight) + 'px';
 }
 
-
 function name(){
   return $('#who').value.trim();
 }
-
 
 function rem(){
   try{
@@ -393,11 +432,9 @@ function rem(){
   }catch(e){}
 }
 
-
 function topicName(k){
   return ((cfg.topics||[])[k]||'').trim() || TOPICS[k];
 }
-
 
 function needName(){
   const w = $('#who');
@@ -406,7 +443,6 @@ function needName(){
   setTimeout(()=>w.focus(),0);
 }
 
-
 function release(){
   const a = document.activeElement;
   if(a && a !== document.body && a.blur)a.blur();
@@ -414,14 +450,16 @@ function release(){
 
 
 /* =====================================================
-   CRIAÇÃO DE POST-ITS EM BRANCO
+   POST-ITS EM BRANCO
    ===================================================== */
 
 function blank(k){
 
   const n = h('div','note blank');
+  n.style.setProperty('--c',COLORS[k]);
 
   const t = h('textarea');
+
   t.placeholder = 'Escreva sua ideia…';
   t.maxLength = 300;
 
@@ -465,28 +503,30 @@ function blank(k){
     return true;
   };
 
-
   t.onfocus = ()=>{
+
     if(!name()){
       t.blur();
       needName();
     }
-  };
 
+  };
 
   t.oninput = ()=>{
+
     fit(t);
     n.classList.toggle('has',!!t.value.trim());
+
   };
 
-
   t.onkeydown = e=>{
+
     if(e.key === 'Enter' && !e.shiftKey){
       e.preventDefault();
       n._save().then(release);
     }
-  };
 
+  };
 
   n.append(t);
 
@@ -495,7 +535,7 @@ function blank(k){
 
 
 /* =====================================================
-   POST-ITS SALVOS
+   POST-ITS JÁ SALVOS
    ===================================================== */
 
 function noteEl(x){
@@ -503,6 +543,8 @@ function noteEl(x){
   const can = isAdmin || x.authorId === me;
 
   const n = h('div','note');
+
+  n.style.setProperty('--c',COLORS[x.topic] || COLORS[0]);
 
   const t = h('textarea');
 
@@ -516,7 +558,6 @@ function noteEl(x){
 
   n.appendChild(h('div','by',x.author || 'Anônimo'));
 
-
   if(can){
 
     const acts = h('div','acts');
@@ -525,7 +566,6 @@ function noteEl(x){
 
     del.type = 'button';
     del.title = 'Excluir este post-it';
-
 
     n._save = async()=>{
 
@@ -549,14 +589,14 @@ function noteEl(x){
       return true;
     };
 
-
     t.onkeydown = e=>{
+
       if(e.key === 'Enter' && !e.shiftKey){
         e.preventDefault();
         n._save().then(release);
       }
-    };
 
+    };
 
     del.onclick = async()=>{
 
@@ -571,14 +611,13 @@ function noteEl(x){
         alert('Não foi possível excluir o post-it.');
 
       }
-    };
 
+    };
 
     acts.appendChild(del);
     n.appendChild(acts);
 
   }
-
 
   requestAnimationFrame(()=>fit(t));
 
@@ -595,7 +634,7 @@ async function saveAll(){
   const btn = $('#saveAll');
 
   const all = [
-    ...document.querySelectorAll('#cols .note')
+    ...document.querySelectorAll('#rows .note')
   ].filter(n=>n._save);
 
   const novos = all.filter(n=>
@@ -613,7 +652,9 @@ async function saveAll(){
   let count = 0;
 
   for(const n of all){
+
     if(await n._save())count++;
+
   }
 
   release();
@@ -621,73 +662,17 @@ async function saveAll(){
   btn.textContent = count ? 'Salvo ✓' : 'Nada para salvar';
 
   setTimeout(()=>{
+
     btn.textContent = 'Salvar respostas';
     btn.disabled = false;
+
   },1500);
+
 }
 
 
 /* =====================================================
-   AJUSTE DA QUANTIDADE DE POST-ITS
-   ===================================================== */
-
-function adjust(k){
-
-  const c = blanks[k];
-
-  const cnt = notes.filter(x=>x.topic === k).length;
-
-  const target = Math.max(3,MIN-cnt);
-
-  while(c.children.length < target){
-    c.appendChild(blank(k));
-  }
-
-  for(
-    let i = c.children.length-1;
-    i >= 0 && c.children.length > target;
-    i--
-  ){
-
-    const t = c.children[i].querySelector('textarea');
-
-    if(!t.value && t !== document.activeElement){
-      c.children[i].remove();
-    }
-  }
-}
-
-
-/* =====================================================
-   ATUALIZAÇÃO DOS POST-ITS
-   ===================================================== */
-
-function fillNotes(){
-
-  const a = document.activeElement;
-
-  stacks.forEach((s,k)=>{
-
-    if(a && s.contains(a)){
-      pend = true;
-      return;
-    }
-
-    s.replaceChildren();
-
-    notes
-      .filter(x=>x.topic === k)
-      .sort((p,q)=>(p.ts||0)-(q.ts||0))
-      .forEach(x=>s.appendChild(noteEl(x)));
-
-  });
-
-  blanks.forEach((_,k)=>adjust(k));
-}
-
-
-/* =====================================================
-   ATUALIZAÇÃO DOS TÍTULOS
+   CABEÇALHOS
    ===================================================== */
 
 function fillHeads(){
@@ -707,30 +692,26 @@ function fillHeads(){
     }
 
   });
+
 }
 
 
 /* =====================================================
-   CONSTRUÇÃO DAS CINCO COLUNAS
+   CONSTRUÇÃO DOS CABEÇALHOS
    ===================================================== */
 
 function build(){
 
-  const w = $('#cols');
+  const headers = $('#headers');
 
   for(let k=0;k<5;k++){
 
-    const col = h('div','col');
+    const col = h('div','head');
 
-    col.style.setProperty('--c',COLORS[k]);
     col.style.setProperty('--b',TITLE[k]);
     col.style.setProperty('--t',TITLE[k]);
 
-
-    const hd = h('div','head');
-
     let e;
-
 
     if(isAdmin){
 
@@ -760,11 +741,13 @@ function build(){
           alert('Não foi possível salvar o tópico.');
 
         }
+
       };
 
-
       e.onkeydown = ev=>{
+
         if(ev.key === 'Enter')e.blur();
+
       };
 
     }else{
@@ -773,33 +756,79 @@ function build(){
 
     }
 
-
     heads.push(e);
 
-    hd.appendChild(e);
-    col.appendChild(hd);
+    col.appendChild(e);
 
-
-    const bl = h('div','stack');
-
-    blanks.push(bl);
-
-    for(let i=0;i<MIN;i++){
-      bl.appendChild(blank(k));
-    }
-
-
-    const st = h('div','stack');
-
-    stacks.push(st);
-
-    col.append(st,bl);
-
-    w.appendChild(col);
+    headers.appendChild(col);
 
   }
 
   fillHeads();
+
+}
+
+
+/* =====================================================
+   ALINHAMENTO HORIZONTAL SINCRONIZADO
+   ===================================================== */
+
+function fillNotes(){
+
+  const rows = $('#rows');
+
+  const active = document.activeElement;
+
+  // Não reconstruir a grade enquanto o usuário estiver editando
+  if(active && rows.contains(active)){
+    pend = true;
+    return;
+  }
+
+  rows.replaceChildren();
+
+  // Separar e ordenar os post-its por coluna
+  const byTopic = Array.from({length:5},(_,k)=>{
+
+    return notes
+      .filter(x=>Number(x.topic) === k)
+      .sort((a,b)=>(a.ts||0)-(b.ts||0));
+
+  });
+
+  // Cada coluna mantém no mínimo 25 espaços,
+  // ou 3 espaços livres além dos já preenchidos.
+  const counts = byTopic.map(arr=>
+    Math.max(MIN,arr.length+3)
+  );
+
+  // Todas as colunas terão a mesma quantidade de linhas.
+  const totalRows = Math.max(...counts);
+
+  // Montagem linha por linha:
+  // 1ª linha: tópico 1, 2, 3, 4 e 5
+  // 2ª linha: tópico 1, 2, 3, 4 e 5
+  // E assim sucessivamente.
+  for(let r=0;r<totalRows;r++){
+
+    for(let k=0;k<5;k++){
+
+      const item = byTopic[k][r];
+
+      if(item){
+
+        rows.appendChild(noteEl(item));
+
+      }else{
+
+        rows.appendChild(blank(k));
+
+      }
+
+    }
+
+  }
+
 }
 
 
@@ -861,8 +890,8 @@ function init(){
 
       location.reload();
       return;
-    }
 
+    }
 
     const p = prompt('Senha da organizadora:');
 
@@ -903,6 +932,7 @@ function init(){
   build();
 
 
+  // Atualização dos post-its em tempo real
   onSnapshot(
     collection(db,'notes'),
 
@@ -928,6 +958,7 @@ function init(){
   );
 
 
+  // Atualização dos nomes dos tópicos
   onSnapshot(
     doc(db,'config','main'),
 
@@ -943,6 +974,7 @@ function init(){
   );
 
 
+  // Atualizar a grade após sair de um campo em edição
   document.addEventListener('focusout',()=>{
 
     if(pend){
@@ -961,5 +993,6 @@ function init(){
 init();
 
 </script>
+
 </body>
 </html>
