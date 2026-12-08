@@ -1,66 +1,310 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Painel de ideias</title>
+
 <style>
-:root{--bg:#fff;--ink:#000;--mute:#333;--line:#e6e6e6;color-scheme:light}
+:root{
+  --bg:#fff;
+  --ink:#000;
+  --mute:#333;
+  --line:#e6e6e6;
+  color-scheme:light;
+}
+
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,sans-serif}
-main{max-width:1400px;margin:0 auto;padding:20px 16px 60px}
-header{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-h1{font-size:clamp(22px,3.5vw,30px);margin:0;letter-spacing:-.4px}
-.hint{color:var(--mute);font-size:14px;padding-top:8px}
-.tools{margin-left:auto;display:flex;flex-direction:column;gap:8px;align-items:flex-end;font-size:13px;color:var(--mute)}
-.tools input{width:150px;font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink)}
-.tools input.need{border-color:#d93025;box-shadow:0 0 0 3px rgba(217,48,37,.2)}
-.tools input.need::placeholder{color:#d93025;opacity:1}
-.tools button{font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer}
-.tools button.primary{width:100%;font-size:14px;font-weight:600;padding:8px 14px;background:#000;border-color:#000;color:#fff}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:16px/1.4 system-ui,-apple-system,sans-serif;
+}
+
+main{
+  max-width:1400px;
+  margin:0 auto;
+  padding:20px 16px 60px;
+}
+
+header{
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:18px;
+}
+
+h1{
+  font-size:clamp(22px,3.5vw,30px);
+  margin:0;
+  letter-spacing:-.4px;
+}
+
+.hint{
+  color:var(--mute);
+  font-size:14px;
+  padding-top:8px;
+}
+
+.tools{
+  margin-left:auto;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  align-items:flex-end;
+  font-size:13px;
+  color:var(--mute);
+}
+
+.tools input{
+  width:150px;
+  font:inherit;
+  font-size:14px;
+  padding:6px 10px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:transparent;
+  color:var(--ink);
+}
+
+.tools input.need{
+  border-color:#d93025;
+  box-shadow:0 0 0 3px rgba(217,48,37,.2);
+}
+
+.tools input.need::placeholder{
+  color:#d93025;
+  opacity:1;
+}
+
+.tools button{
+  font:inherit;
+  font-size:13px;
+  padding:6px 12px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:#fff;
+  color:var(--ink);
+  cursor:pointer;
+}
+
+.tools button.primary{
+  width:100%;
+  font-size:14px;
+  font-weight:600;
+  padding:8px 14px;
+  background:#000;
+  border-color:#000;
+  color:#fff;
+}
+
 .tools button.primary:hover{background:#222}
 .tools button.primary:disabled{opacity:.6;cursor:default}
-#cols{display:grid;grid-template-columns:repeat(5,minmax(190px,1fr));gap:14px;align-items:start;overflow-x:auto;padding-bottom:8px}
-@media (max-width:900px){#cols{grid-template-columns:repeat(5,230px)}}
-.col{min-width:0}
-.head{border-top:5px solid var(--b);padding:10px 2px 12px}
-.head h3,.head input{margin:0;width:100%;font:800 18px/1.25 system-ui,sans-serif;color:var(--t);background:transparent;border:0;outline:0;overflow-wrap:anywhere}
-.head input{border-bottom:1px dashed var(--line)}
-.head input::placeholder{color:var(--mute);font-weight:500}
-.stack{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
-.note{position:relative;background:var(--c);border-radius:3px;box-shadow:0 2px 6px rgba(0,0,0,.12);transition:transform .15s,box-shadow .15s}
-.note:hover,.note:focus-within{transform:scale(1.02);box-shadow:0 8px 18px rgba(0,0,0,.2);z-index:2}
-.note textarea{display:block;width:100%;min-height:92px;border:0;outline:0;resize:none;background:transparent;color:#000;padding:12px 12px 40px;font:16px/1.35 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;overflow:hidden}
-.note.blank textarea{padding-bottom:12px}
-.note textarea::placeholder{color:#000;opacity:.45}
-.note textarea[readonly]{cursor:default}
-.note .by{position:absolute;left:12px;bottom:12px;font:11px system-ui,sans-serif;color:#000;opacity:.7;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.note .acts{position:absolute;right:8px;bottom:6px;display:flex;gap:6px;align-items:center}
-.note .x{border:1px solid rgba(0,0,0,.25);border-radius:999px;background:rgba(255,255,255,.6);cursor:pointer;font:12px system-ui,sans-serif;color:#000;opacity:.85;padding:3px 10px}
-.note .x:hover{opacity:1;background:#fff}
+
+/* =====================================================
+   COLUNAS E ALINHAMENTO HORIZONTAL
+   ===================================================== */
+
+#cols{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(190px,1fr));
+  gap:14px;
+  align-items:start;
+  overflow-x:auto;
+  padding:8px 4px 8px;
+}
+
+@media (max-width:900px){
+  #cols{
+    grid-template-columns:repeat(5,230px);
+  }
+}
+
+.col{
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+}
+
+/* Cabeçalhos com altura uniforme */
+.head{
+  border-top:5px solid var(--b);
+  padding:10px 2px 12px;
+  min-height:62px;
+  display:flex;
+  align-items:flex-start;
+}
+
+.head h3,
+.head input{
+  margin:0;
+  width:100%;
+  font:800 18px/1.25 system-ui,sans-serif;
+  color:var(--t);
+  background:transparent;
+  border:0;
+  outline:0;
+  overflow-wrap:anywhere;
+}
+
+.head input{
+  border-bottom:1px dashed var(--line);
+}
+
+.head input::placeholder{
+  color:var(--mute);
+  font-weight:500;
+}
+
+/* Pilhas de post-its */
+.stack{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  margin-bottom:12px;
+}
+
+/* Post-its sem deslocamento por escala */
+.note{
+  position:relative;
+  background:var(--c);
+  border-radius:3px;
+  box-shadow:0 2px 6px rgba(0,0,0,.12);
+  transition:box-shadow .15s;
+}
+
+.note:hover,
+.note:focus-within{
+  box-shadow:0 8px 18px rgba(0,0,0,.2);
+  z-index:2;
+}
+
+.note textarea{
+  display:block;
+  width:100%;
+  min-height:92px;
+  border:0;
+  outline:0;
+  resize:none;
+  background:transparent;
+  color:#000;
+  padding:12px 12px 40px;
+  font:16px/1.35 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  overflow:hidden;
+}
+
+.note.blank textarea{
+  padding-bottom:12px;
+}
+
+.note textarea::placeholder{
+  color:#000;
+  opacity:.45;
+}
+
+.note textarea[readonly]{
+  cursor:default;
+}
+
+.note .by{
+  position:absolute;
+  left:12px;
+  bottom:12px;
+  font:11px system-ui,sans-serif;
+  color:#000;
+  opacity:.7;
+  max-width:38%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.note .acts{
+  position:absolute;
+  right:8px;
+  bottom:6px;
+  display:flex;
+  gap:6px;
+  align-items:center;
+}
+
+.note .x{
+  border:1px solid rgba(0,0,0,.25);
+  border-radius:999px;
+  background:rgba(255,255,255,.6);
+  cursor:pointer;
+  font:12px system-ui,sans-serif;
+  color:#000;
+  opacity:.85;
+  padding:3px 10px;
+}
+
+.note .x:hover{
+  opacity:1;
+  background:#fff;
+}
+
 .blank{opacity:.7}
 .blank:focus-within,.blank.has{opacity:1}
-#status{color:var(--mute);font-size:14px;max-width:640px}
+
+#status{
+  color:var(--mute);
+  font-size:14px;
+  max-width:640px;
+}
 </style>
 </head>
+
 <body>
 <main>
+
   <header>
     <h1>Painel de ideias</h1>
-    <span class="hint">Insira seu nome, escreva suas ideias nos post-its e clique em “Salvar respostas”</span>
+
+    <span class="hint">
+      Insira seu nome, escreva suas ideias nos post-its e clique em “Salvar respostas”
+    </span>
+
     <div class="tools">
-      <label>Seu nome <input id="who" maxlength="30" placeholder="obrigatório"></label>
-      <button id="saveAll" class="primary" type="button">Salvar respostas</button>
+      <label>
+        Seu nome
+        <input id="who" maxlength="30" placeholder="obrigatório">
+      </label>
+
+      <button id="saveAll" class="primary" type="button">
+        Salvar respostas
+      </button>
+
       <button id="adm" hidden>Organizadora</button>
     </div>
   </header>
+
   <div id="status">Carregando…</div>
   <div id="cols" hidden></div>
+
 </main>
 
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getFirestore,collection,doc,addDoc,setDoc,updateDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+import {
+  initializeApp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+  getFirestore,
+  collection,
+  doc,
+  addDoc,
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  onSnapshot
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
 
 const firebaseConfig = {
   apiKey: "AIzaSyBFBxOCb8-SZe43sOtrCfgQt2rFOPi9q8Q",
@@ -70,176 +314,652 @@ const firebaseConfig = {
   messagingSenderId: "732768086751",
   appId: "1:732768086751:web:ea2a21e44bc708d68bd76a"
 };
+
 const ADMIN_PIN = "3910";
 
-const $=s=>document.querySelector(s);
-const TOPICS=['Confiança','Conflito','Compromisso','Responsabilização','Resultados'];
-const TITLE=['#0e9aa7','#ff8a71','#f5b335','#3cb08a','#1b2a41'];
-const COLORS=['#cdeef0','#ffdcd3','#fff0c2','#d3efe3','#d9deea'];
-const MIN=25;
-let notes=[],cfg={topics:[]},pend=false,db;
-const heads=[],stacks=[],blanks=[];
-let isAdmin=false;try{isAdmin=sessionStorage.getItem('adm')==='1';}catch(e){}
-let me='u'+Math.random().toString(36).slice(2);
-try{me=localStorage.getItem('painel-uid')||me;localStorage.setItem('painel-uid',me);}catch(e){}
+const $ = s => document.querySelector(s);
 
-function h(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
-function fit(t){t.style.height='auto';t.style.height=Math.max(92,t.scrollHeight)+'px';}
-function name(){return $('#who').value.trim();}
-function rem(){try{localStorage.setItem('painel-nome',name());}catch(e){}}
-function topicName(k){return ((cfg.topics||[])[k]||'').trim()||TOPICS[k];}
+const TOPICS = [
+  'Confiança',
+  'Conflito',
+  'Compromisso',
+  'Responsabilização',
+  'Resultados'
+];
+
+const TITLE = [
+  '#0e9aa7',
+  '#ff8a71',
+  '#f5b335',
+  '#3cb08a',
+  '#1b2a41'
+];
+
+const COLORS = [
+  '#cdeef0',
+  '#ffdcd3',
+  '#fff0c2',
+  '#d3efe3',
+  '#d9deea'
+];
+
+const MIN = 25;
+
+let notes = [];
+let cfg = {topics:[]};
+let pend = false;
+let db;
+
+const heads = [];
+const stacks = [];
+const blanks = [];
+
+let isAdmin = false;
+
+try{
+  isAdmin = sessionStorage.getItem('adm') === '1';
+}catch(e){}
+
+let me = 'u' + Math.random().toString(36).slice(2);
+
+try{
+  me = localStorage.getItem('painel-uid') || me;
+  localStorage.setItem('painel-uid',me);
+}catch(e){}
+
+
+function h(t,c,x){
+  const e = document.createElement(t);
+  if(c)e.className = c;
+  if(x != null)e.textContent = x;
+  return e;
+}
+
+
+function fit(t){
+  t.style.height = 'auto';
+  t.style.height = Math.max(92,t.scrollHeight) + 'px';
+}
+
+
+function name(){
+  return $('#who').value.trim();
+}
+
+
+function rem(){
+  try{
+    localStorage.setItem('painel-nome',name());
+  }catch(e){}
+}
+
+
+function topicName(k){
+  return ((cfg.topics||[])[k]||'').trim() || TOPICS[k];
+}
+
+
 function needName(){
-  const w=$('#who');
-  w.classList.add('need');w.placeholder='digite seu nome';
+  const w = $('#who');
+  w.classList.add('need');
+  w.placeholder = 'digite seu nome';
   setTimeout(()=>w.focus(),0);
 }
-function release(){const a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur();}
+
+
+function release(){
+  const a = document.activeElement;
+  if(a && a !== document.body && a.blur)a.blur();
+}
+
+
+/* =====================================================
+   CRIAÇÃO DE POST-ITS EM BRANCO
+   ===================================================== */
 
 function blank(k){
-  const n=h('div','note blank');
-  const t=h('textarea');t.placeholder='Escreva sua ideia…';t.maxLength=300;
 
-  // retorna true se salvou, false se não havia nada ou deu erro
-  n._save=async()=>{
-    const text=t.value.trim();if(!text)return false;
-    if(!name()){needName();return false;}
-    rem();t.readOnly=true;
+  const n = h('div','note blank');
+
+  const t = h('textarea');
+  t.placeholder = 'Escreva sua ideia…';
+  t.maxLength = 300;
+
+  n._save = async()=>{
+
+    const text = t.value.trim();
+
+    if(!text)return false;
+
+    if(!name()){
+      needName();
+      return false;
+    }
+
+    rem();
+    t.readOnly = true;
+
     try{
-      await addDoc(collection(db,'notes'),{topic:k,text,author:name(),authorId:me,ts:Date.now()});
-      t.value='';fit(t);n.classList.remove('has');
-    }catch(e){alert('Não foi possível salvar o post-it.');t.readOnly=false;return false;}
-    t.readOnly=false;
+
+      await addDoc(collection(db,'notes'),{
+        topic:k,
+        text,
+        author:name(),
+        authorId:me,
+        ts:Date.now()
+      });
+
+      t.value = '';
+      fit(t);
+      n.classList.remove('has');
+
+    }catch(e){
+
+      alert('Não foi possível salvar o post-it.');
+      t.readOnly = false;
+      return false;
+
+    }
+
+    t.readOnly = false;
     return true;
   };
 
-  t.onfocus=()=>{if(!name()){t.blur();needName();}};
-  t.oninput=()=>{
+
+  t.onfocus = ()=>{
+    if(!name()){
+      t.blur();
+      needName();
+    }
+  };
+
+
+  t.oninput = ()=>{
     fit(t);
     n.classList.toggle('has',!!t.value.trim());
   };
-  t.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();n._save().then(release);}};
 
-  n.append(t);return n;
-}
 
-function noteEl(x){
-  const can=isAdmin||x.authorId===me;
-  const n=h('div','note');
-  const t=h('textarea');t.value=x.text||'';t.maxLength=300;t.readOnly=!can;
-  t.oninput=()=>fit(t);
-  n.appendChild(t);
-  n.appendChild(h('div','by',x.author||'Anônimo'));
-  if(can){
-    const acts=h('div','acts');
-    const del=h('button','x','Excluir');del.type='button';del.title='Excluir este post-it';
+  t.onkeydown = e=>{
+    if(e.key === 'Enter' && !e.shiftKey){
+      e.preventDefault();
+      n._save().then(release);
+    }
+  };
 
-    // retorna true se salvou alteração, false se não havia mudança ou deu erro
-    n._save=async()=>{
-      const v=t.value.trim();
-      if(!v||v===x.text)return false;
-      try{await updateDoc(doc(db,'notes',x.id),{text:v});}
-      catch(e){alert('Não foi possível salvar as alterações.');return false;}
-      return true;
-    };
 
-    t.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();n._save().then(release);}};
-    del.onclick=async()=>{
-      if(!confirm('Excluir este post-it?'))return;
-      try{await deleteDoc(doc(db,'notes',x.id));}
-      catch(e){alert('Não foi possível excluir o post-it.');}
-    };
-    acts.appendChild(del);
-    n.appendChild(acts);
-  }
-  requestAnimationFrame(()=>fit(t));
+  n.append(t);
+
   return n;
 }
 
-async function saveAll(){
-  const btn=$('#saveAll');
-  const all=[...document.querySelectorAll('#cols .note')].filter(n=>n._save);
-  const novos=all.filter(n=>n.classList.contains('blank')&&n.querySelector('textarea').value.trim());
-  if(novos.length&&!name()){needName();return;}
-  btn.disabled=true;
-  let count=0;
-  for(const n of all){if(await n._save())count++;}
-  release();
-  btn.textContent=count?'Salvo ✓':'Nada para salvar';
-  setTimeout(()=>{btn.textContent='Salvar respostas';btn.disabled=false;},1500);
+
+/* =====================================================
+   POST-ITS SALVOS
+   ===================================================== */
+
+function noteEl(x){
+
+  const can = isAdmin || x.authorId === me;
+
+  const n = h('div','note');
+
+  const t = h('textarea');
+
+  t.value = x.text || '';
+  t.maxLength = 300;
+  t.readOnly = !can;
+
+  t.oninput = ()=>fit(t);
+
+  n.appendChild(t);
+
+  n.appendChild(h('div','by',x.author || 'Anônimo'));
+
+
+  if(can){
+
+    const acts = h('div','acts');
+
+    const del = h('button','x','Excluir');
+
+    del.type = 'button';
+    del.title = 'Excluir este post-it';
+
+
+    n._save = async()=>{
+
+      const v = t.value.trim();
+
+      if(!v || v === x.text)return false;
+
+      try{
+
+        await updateDoc(doc(db,'notes',x.id),{
+          text:v
+        });
+
+      }catch(e){
+
+        alert('Não foi possível salvar as alterações.');
+        return false;
+
+      }
+
+      return true;
+    };
+
+
+    t.onkeydown = e=>{
+      if(e.key === 'Enter' && !e.shiftKey){
+        e.preventDefault();
+        n._save().then(release);
+      }
+    };
+
+
+    del.onclick = async()=>{
+
+      if(!confirm('Excluir este post-it?'))return;
+
+      try{
+
+        await deleteDoc(doc(db,'notes',x.id));
+
+      }catch(e){
+
+        alert('Não foi possível excluir o post-it.');
+
+      }
+    };
+
+
+    acts.appendChild(del);
+    n.appendChild(acts);
+
+  }
+
+
+  requestAnimationFrame(()=>fit(t));
+
+  return n;
 }
+
+
+/* =====================================================
+   SALVAR TODAS AS RESPOSTAS
+   ===================================================== */
+
+async function saveAll(){
+
+  const btn = $('#saveAll');
+
+  const all = [
+    ...document.querySelectorAll('#cols .note')
+  ].filter(n=>n._save);
+
+  const novos = all.filter(n=>
+    n.classList.contains('blank') &&
+    n.querySelector('textarea').value.trim()
+  );
+
+  if(novos.length && !name()){
+    needName();
+    return;
+  }
+
+  btn.disabled = true;
+
+  let count = 0;
+
+  for(const n of all){
+    if(await n._save())count++;
+  }
+
+  release();
+
+  btn.textContent = count ? 'Salvo ✓' : 'Nada para salvar';
+
+  setTimeout(()=>{
+    btn.textContent = 'Salvar respostas';
+    btn.disabled = false;
+  },1500);
+}
+
+
+/* =====================================================
+   AJUSTE DA QUANTIDADE DE POST-ITS
+   ===================================================== */
 
 function adjust(k){
-  const c=blanks[k],cnt=notes.filter(x=>x.topic===k).length,target=Math.max(3,MIN-cnt);
-  while(c.children.length<target)c.appendChild(blank(k));
-  for(let i=c.children.length-1;i>=0&&c.children.length>target;i--){
-    const t=c.children[i].querySelector('textarea');
-    if(!t.value&&t!==document.activeElement)c.children[i].remove();
+
+  const c = blanks[k];
+
+  const cnt = notes.filter(x=>x.topic === k).length;
+
+  const target = Math.max(3,MIN-cnt);
+
+  while(c.children.length < target){
+    c.appendChild(blank(k));
+  }
+
+  for(
+    let i = c.children.length-1;
+    i >= 0 && c.children.length > target;
+    i--
+  ){
+
+    const t = c.children[i].querySelector('textarea');
+
+    if(!t.value && t !== document.activeElement){
+      c.children[i].remove();
+    }
   }
 }
+
+
+/* =====================================================
+   ATUALIZAÇÃO DOS POST-ITS
+   ===================================================== */
+
 function fillNotes(){
-  const a=document.activeElement;
+
+  const a = document.activeElement;
+
   stacks.forEach((s,k)=>{
-    if(a&&s.contains(a)){pend=true;return;}
+
+    if(a && s.contains(a)){
+      pend = true;
+      return;
+    }
+
     s.replaceChildren();
-    notes.filter(x=>x.topic===k).sort((p,q)=>(p.ts||0)-(q.ts||0)).forEach(x=>s.appendChild(noteEl(x)));
+
+    notes
+      .filter(x=>x.topic === k)
+      .sort((p,q)=>(p.ts||0)-(q.ts||0))
+      .forEach(x=>s.appendChild(noteEl(x)));
+
   });
+
   blanks.forEach((_,k)=>adjust(k));
 }
+
+
+/* =====================================================
+   ATUALIZAÇÃO DOS TÍTULOS
+   ===================================================== */
+
 function fillHeads(){
+
   heads.forEach((e,k)=>{
-    if(isAdmin){if(document.activeElement!==e)e.value=topicName(k);}
-    else e.textContent=topicName(k);
+
+    if(isAdmin){
+
+      if(document.activeElement !== e){
+        e.value = topicName(k);
+      }
+
+    }else{
+
+      e.textContent = topicName(k);
+
+    }
+
   });
 }
 
+
+/* =====================================================
+   CONSTRUÇÃO DAS CINCO COLUNAS
+   ===================================================== */
+
 function build(){
-  const w=$('#cols');
+
+  const w = $('#cols');
+
   for(let k=0;k<5;k++){
-    const col=h('div','col');
-    col.style.setProperty('--c',COLORS[k]);col.style.setProperty('--b',TITLE[k]);col.style.setProperty('--t',TITLE[k]);
-    const hd=h('div','head');let e;
+
+    const col = h('div','col');
+
+    col.style.setProperty('--c',COLORS[k]);
+    col.style.setProperty('--b',TITLE[k]);
+    col.style.setProperty('--t',TITLE[k]);
+
+
+    const hd = h('div','head');
+
+    let e;
+
+
     if(isAdmin){
-      e=h('input');e.placeholder='Nome do tópico '+(k+1);e.maxLength=60;
-      e.onblur=async()=>{
-        const t=(cfg.topics||[]).slice();while(t.length<5)t.push('');
-        if(t[k]===e.value.trim())return;t[k]=e.value.trim();cfg={topics:t};
-        try{await setDoc(doc(db,'config','main'),cfg);}catch(err){alert('Não foi possível salvar o tópico.');}
+
+      e = h('input');
+
+      e.placeholder = 'Nome do tópico ' + (k+1);
+      e.maxLength = 60;
+
+      e.onblur = async()=>{
+
+        const t = (cfg.topics||[]).slice();
+
+        while(t.length<5)t.push('');
+
+        if(t[k] === e.value.trim())return;
+
+        t[k] = e.value.trim();
+
+        cfg = {topics:t};
+
+        try{
+
+          await setDoc(doc(db,'config','main'),cfg);
+
+        }catch(err){
+
+          alert('Não foi possível salvar o tópico.');
+
+        }
       };
-      e.onkeydown=ev=>{if(ev.key==='Enter')e.blur();};
-    }else e=h('h3');
-    heads.push(e);hd.appendChild(e);col.appendChild(hd);
-    const bl=h('div','stack');blanks.push(bl);for(let i=0;i<MIN;i++)bl.appendChild(blank(k));
-    const st=h('div','stack');stacks.push(st);
-    col.append(st,bl);w.appendChild(col);
+
+
+      e.onkeydown = ev=>{
+        if(ev.key === 'Enter')e.blur();
+      };
+
+    }else{
+
+      e = h('h3');
+
+    }
+
+
+    heads.push(e);
+
+    hd.appendChild(e);
+    col.appendChild(hd);
+
+
+    const bl = h('div','stack');
+
+    blanks.push(bl);
+
+    for(let i=0;i<MIN;i++){
+      bl.appendChild(blank(k));
+    }
+
+
+    const st = h('div','stack');
+
+    stacks.push(st);
+
+    col.append(st,bl);
+
+    w.appendChild(col);
+
   }
+
   fillHeads();
 }
 
+
+/* =====================================================
+   INICIALIZAÇÃO
+   ===================================================== */
+
 function init(){
-  try{const s=localStorage.getItem('painel-nome');if(s)$('#who').value=s;}catch(e){}
+
+  try{
+
+    const s = localStorage.getItem('painel-nome');
+
+    if(s)$('#who').value = s;
+
+  }catch(e){}
+
+
   $('#who').addEventListener('input',()=>{
-    if($('#who').value.trim()){$('#who').classList.remove('need');$('#who').placeholder='obrigatório';}
+
+    if($('#who').value.trim()){
+
+      $('#who').classList.remove('need');
+      $('#who').placeholder = 'obrigatório';
+
+    }
+
   });
-  $('#saveAll').onclick=saveAll;
-  $('#adm').textContent=isAdmin?'Sair do modo organizadora':'Organizadora';
-  const showAdm=()=>{if(isAdmin||location.hash==='#org')$('#adm').hidden=false;};
-  showAdm();window.addEventListener('hashchange',showAdm);
-  $('#adm').onclick=()=>{
-    if(isAdmin){try{sessionStorage.removeItem('adm');}catch(e){}location.reload();return;}
-    const p=prompt('Senha da organizadora:');
-    if(p===ADMIN_PIN){try{sessionStorage.setItem('adm','1');}catch(e){}location.reload();}
-    else if(p!==null)alert('Senha incorreta.');
+
+
+  $('#saveAll').onclick = saveAll;
+
+
+  $('#adm').textContent = isAdmin
+    ? 'Sair do modo organizadora'
+    : 'Organizadora';
+
+
+  const showAdm = ()=>{
+
+    if(isAdmin || location.hash === '#org'){
+      $('#adm').hidden = false;
+    }
+
   };
-  try{db=getFirestore(initializeApp(firebaseConfig));}
-  catch(e){$('#status').textContent='Erro ao conectar com o Firebase. Confira o firebaseConfig.';return;}
-  $('#status').hidden=true;$('#cols').hidden=false;
+
+  showAdm();
+
+  window.addEventListener('hashchange',showAdm);
+
+
+  $('#adm').onclick = ()=>{
+
+    if(isAdmin){
+
+      try{
+        sessionStorage.removeItem('adm');
+      }catch(e){}
+
+      location.reload();
+      return;
+    }
+
+
+    const p = prompt('Senha da organizadora:');
+
+    if(p === ADMIN_PIN){
+
+      try{
+        sessionStorage.setItem('adm','1');
+      }catch(e){}
+
+      location.reload();
+
+    }else if(p !== null){
+
+      alert('Senha incorreta.');
+
+    }
+
+  };
+
+
+  try{
+
+    db = getFirestore(initializeApp(firebaseConfig));
+
+  }catch(e){
+
+    $('#status').textContent =
+      'Erro ao conectar com o Firebase. Confira o firebaseConfig.';
+
+    return;
+
+  }
+
+
+  $('#status').hidden = true;
+  $('#cols').hidden = false;
+
   build();
-  onSnapshot(collection(db,'notes'),s=>{notes=s.docs.map(d=>({id:d.id,...d.data()}));fillNotes();},
-    ()=>{$('#status').hidden=false;$('#status').textContent='Sem permissão para ler o banco. Confira as regras do Firestore.';});
-  onSnapshot(doc(db,'config','main'),s=>{cfg=s.exists()?s.data():{topics:[]};fillHeads();},()=>{});
-  document.addEventListener('focusout',()=>{if(pend){pend=false;setTimeout(fillNotes,50);}});
+
+
+  onSnapshot(
+    collection(db,'notes'),
+
+    s=>{
+
+      notes = s.docs.map(d=>({
+        id:d.id,
+        ...d.data()
+      }));
+
+      fillNotes();
+
+    },
+
+    ()=>{
+
+      $('#status').hidden = false;
+
+      $('#status').textContent =
+        'Sem permissão para ler o banco. Confira as regras do Firestore.';
+
+    }
+  );
+
+
+  onSnapshot(
+    doc(db,'config','main'),
+
+    s=>{
+
+      cfg = s.exists() ? s.data() : {topics:[]};
+
+      fillHeads();
+
+    },
+
+    ()=>{}
+  );
+
+
+  document.addEventListener('focusout',()=>{
+
+    if(pend){
+
+      pend = false;
+
+      setTimeout(fillNotes,50);
+
+    }
+
+  });
+
 }
+
+
 init();
+
 </script>
 </body>
 </html>
