@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -276,8 +275,32 @@ h1{
   background:#fff;
 }
 
-.blank{opacity:.7}
-.blank:focus-within,.blank.has{opacity:1}
+.blank{opacity:1}
+
+/* Botão para abrir um post-it em branco */
+
+.add{
+  width:100%;
+  min-height:48px;
+  align-self:start;
+  border:2px dashed var(--c);
+  border-radius:3px;
+  background:transparent;
+  color:var(--mute);
+  font:600 14px system-ui,sans-serif;
+  cursor:pointer;
+}
+
+.add:hover{
+  background:var(--c);
+  color:#000;
+}
+
+/* Espaço vazio para manter o alinhamento da grade */
+
+.spacer{
+  min-height:0;
+}
 
 #status{
   color:var(--mute);
@@ -383,14 +406,17 @@ const COLORS = [
   '#d9deea'
 ];
 
-const MIN = 25;
-
 let notes = [];
 let cfg = {topics:[]};
 let pend = false;
 let db;
 
 const heads = [];
+
+// Controle dos post-its em branco (só aparecem ao clicar em "Adicionar ideia")
+const opened = [false,false,false,false,false];
+const drafts = ['','','','',''];
+let focusNext = -1;
 
 let isAdmin = false;
 
@@ -450,6 +476,37 @@ function release(){
 
 
 /* =====================================================
+   BOTÃO "ADICIONAR IDEIA"
+   ===================================================== */
+
+function addBtn(k){
+
+  const b = h('button','add','+ Adicionar ideia');
+
+  b.type = 'button';
+  b.style.setProperty('--c',COLORS[k]);
+
+  b.onclick = ()=>{
+
+    if(!name()){
+      needName();
+      return;
+    }
+
+    release();
+
+    opened[k] = true;
+    focusNext = k;
+
+    fillNotes();
+
+  };
+
+  return b;
+}
+
+
+/* =====================================================
    POST-ITS EM BRANCO
    ===================================================== */
 
@@ -462,6 +519,7 @@ function blank(k){
 
   t.placeholder = 'Escreva sua ideia…';
   t.maxLength = 300;
+  t.value = drafts[k] || '';
 
   n._save = async()=>{
 
@@ -481,518 +539,3 @@ function blank(k){
 
       await addDoc(collection(db,'notes'),{
         topic:k,
-        text,
-        author:name(),
-        authorId:me,
-        ts:Date.now()
-      });
-
-      t.value = '';
-      fit(t);
-      n.classList.remove('has');
-
-    }catch(e){
-
-      alert('Não foi possível salvar o post-it.');
-      t.readOnly = false;
-      return false;
-
-    }
-
-    t.readOnly = false;
-    return true;
-  };
-
-  t.onfocus = ()=>{
-
-    if(!name()){
-      t.blur();
-      needName();
-    }
-
-  };
-
-  t.oninput = ()=>{
-
-    fit(t);
-    n.classList.toggle('has',!!t.value.trim());
-
-  };
-
-  t.onkeydown = e=>{
-
-    if(e.key === 'Enter' && !e.shiftKey){
-      e.preventDefault();
-      n._save().then(release);
-    }
-
-  };
-
-  n.append(t);
-
-  return n;
-}
-
-
-/* =====================================================
-   POST-ITS JÁ SALVOS
-   ===================================================== */
-
-function noteEl(x){
-
-  const can = isAdmin || x.authorId === me;
-
-  const n = h('div','note');
-
-  n.style.setProperty('--c',COLORS[x.topic] || COLORS[0]);
-
-  const t = h('textarea');
-
-  t.value = x.text || '';
-  t.maxLength = 300;
-  t.readOnly = !can;
-
-  t.oninput = ()=>fit(t);
-
-  n.appendChild(t);
-
-  n.appendChild(h('div','by',x.author || 'Anônimo'));
-
-  if(can){
-
-    const acts = h('div','acts');
-
-    const del = h('button','x','Excluir');
-
-    del.type = 'button';
-    del.title = 'Excluir este post-it';
-
-    n._save = async()=>{
-
-      const v = t.value.trim();
-
-      if(!v || v === x.text)return false;
-
-      try{
-
-        await updateDoc(doc(db,'notes',x.id),{
-          text:v
-        });
-
-      }catch(e){
-
-        alert('Não foi possível salvar as alterações.');
-        return false;
-
-      }
-
-      return true;
-    };
-
-    t.onkeydown = e=>{
-
-      if(e.key === 'Enter' && !e.shiftKey){
-        e.preventDefault();
-        n._save().then(release);
-      }
-
-    };
-
-    del.onclick = async()=>{
-
-      if(!confirm('Excluir este post-it?'))return;
-
-      try{
-
-        await deleteDoc(doc(db,'notes',x.id));
-
-      }catch(e){
-
-        alert('Não foi possível excluir o post-it.');
-
-      }
-
-    };
-
-    acts.appendChild(del);
-    n.appendChild(acts);
-
-  }
-
-  requestAnimationFrame(()=>fit(t));
-
-  return n;
-}
-
-
-/* =====================================================
-   SALVAR TODAS AS RESPOSTAS
-   ===================================================== */
-
-async function saveAll(){
-
-  const btn = $('#saveAll');
-
-  const all = [
-    ...document.querySelectorAll('#rows .note')
-  ].filter(n=>n._save);
-
-  const novos = all.filter(n=>
-    n.classList.contains('blank') &&
-    n.querySelector('textarea').value.trim()
-  );
-
-  if(novos.length && !name()){
-    needName();
-    return;
-  }
-
-  btn.disabled = true;
-
-  let count = 0;
-
-  for(const n of all){
-
-    if(await n._save())count++;
-
-  }
-
-  release();
-
-  btn.textContent = count ? 'Salvo ✓' : 'Nada para salvar';
-
-  setTimeout(()=>{
-
-    btn.textContent = 'Salvar respostas';
-    btn.disabled = false;
-
-  },1500);
-
-}
-
-
-/* =====================================================
-   CABEÇALHOS
-   ===================================================== */
-
-function fillHeads(){
-
-  heads.forEach((e,k)=>{
-
-    if(isAdmin){
-
-      if(document.activeElement !== e){
-        e.value = topicName(k);
-      }
-
-    }else{
-
-      e.textContent = topicName(k);
-
-    }
-
-  });
-
-}
-
-
-/* =====================================================
-   CONSTRUÇÃO DOS CABEÇALHOS
-   ===================================================== */
-
-function build(){
-
-  const headers = $('#headers');
-
-  for(let k=0;k<5;k++){
-
-    const col = h('div','head');
-
-    col.style.setProperty('--b',TITLE[k]);
-    col.style.setProperty('--t',TITLE[k]);
-
-    let e;
-
-    if(isAdmin){
-
-      e = h('input');
-
-      e.placeholder = 'Nome do tópico ' + (k+1);
-      e.maxLength = 60;
-
-      e.onblur = async()=>{
-
-        const t = (cfg.topics||[]).slice();
-
-        while(t.length<5)t.push('');
-
-        if(t[k] === e.value.trim())return;
-
-        t[k] = e.value.trim();
-
-        cfg = {topics:t};
-
-        try{
-
-          await setDoc(doc(db,'config','main'),cfg);
-
-        }catch(err){
-
-          alert('Não foi possível salvar o tópico.');
-
-        }
-
-      };
-
-      e.onkeydown = ev=>{
-
-        if(ev.key === 'Enter')e.blur();
-
-      };
-
-    }else{
-
-      e = h('h3');
-
-    }
-
-    heads.push(e);
-
-    col.appendChild(e);
-
-    headers.appendChild(col);
-
-  }
-
-  fillHeads();
-
-}
-
-
-/* =====================================================
-   ALINHAMENTO HORIZONTAL SINCRONIZADO
-   ===================================================== */
-
-function fillNotes(){
-
-  const rows = $('#rows');
-
-  const active = document.activeElement;
-
-  // Não reconstruir a grade enquanto o usuário estiver editando
-  if(active && rows.contains(active)){
-    pend = true;
-    return;
-  }
-
-  rows.replaceChildren();
-
-  // Separar e ordenar os post-its por coluna
-  const byTopic = Array.from({length:5},(_,k)=>{
-
-    return notes
-      .filter(x=>Number(x.topic) === k)
-      .sort((a,b)=>(a.ts||0)-(b.ts||0));
-
-  });
-
-  // Cada coluna mantém no mínimo 25 espaços,
-  // ou 3 espaços livres além dos já preenchidos.
-  const counts = byTopic.map(arr=>
-    Math.max(MIN,arr.length+3)
-  );
-
-  // Todas as colunas terão a mesma quantidade de linhas.
-  const totalRows = Math.max(...counts);
-
-  // Montagem linha por linha:
-  // 1ª linha: tópico 1, 2, 3, 4 e 5
-  // 2ª linha: tópico 1, 2, 3, 4 e 5
-  // E assim sucessivamente.
-  for(let r=0;r<totalRows;r++){
-
-    for(let k=0;k<5;k++){
-
-      const item = byTopic[k][r];
-
-      if(item){
-
-        rows.appendChild(noteEl(item));
-
-      }else{
-
-        rows.appendChild(blank(k));
-
-      }
-
-    }
-
-  }
-
-}
-
-
-/* =====================================================
-   INICIALIZAÇÃO
-   ===================================================== */
-
-function init(){
-
-  try{
-
-    const s = localStorage.getItem('painel-nome');
-
-    if(s)$('#who').value = s;
-
-  }catch(e){}
-
-
-  $('#who').addEventListener('input',()=>{
-
-    if($('#who').value.trim()){
-
-      $('#who').classList.remove('need');
-      $('#who').placeholder = 'obrigatório';
-
-    }
-
-  });
-
-
-  $('#saveAll').onclick = saveAll;
-
-
-  $('#adm').textContent = isAdmin
-    ? 'Sair do modo organizadora'
-    : 'Organizadora';
-
-
-  const showAdm = ()=>{
-
-    if(isAdmin || location.hash === '#org'){
-      $('#adm').hidden = false;
-    }
-
-  };
-
-  showAdm();
-
-  window.addEventListener('hashchange',showAdm);
-
-
-  $('#adm').onclick = ()=>{
-
-    if(isAdmin){
-
-      try{
-        sessionStorage.removeItem('adm');
-      }catch(e){}
-
-      location.reload();
-      return;
-
-    }
-
-    const p = prompt('Senha da organizadora:');
-
-    if(p === ADMIN_PIN){
-
-      try{
-        sessionStorage.setItem('adm','1');
-      }catch(e){}
-
-      location.reload();
-
-    }else if(p !== null){
-
-      alert('Senha incorreta.');
-
-    }
-
-  };
-
-
-  try{
-
-    db = getFirestore(initializeApp(firebaseConfig));
-
-  }catch(e){
-
-    $('#status').textContent =
-      'Erro ao conectar com o Firebase. Confira o firebaseConfig.';
-
-    return;
-
-  }
-
-
-  $('#status').hidden = true;
-  $('#cols').hidden = false;
-
-  build();
-
-
-  // Atualização dos post-its em tempo real
-  onSnapshot(
-    collection(db,'notes'),
-
-    s=>{
-
-      notes = s.docs.map(d=>({
-        id:d.id,
-        ...d.data()
-      }));
-
-      fillNotes();
-
-    },
-
-    ()=>{
-
-      $('#status').hidden = false;
-
-      $('#status').textContent =
-        'Sem permissão para ler o banco. Confira as regras do Firestore.';
-
-    }
-  );
-
-
-  // Atualização dos nomes dos tópicos
-  onSnapshot(
-    doc(db,'config','main'),
-
-    s=>{
-
-      cfg = s.exists() ? s.data() : {topics:[]};
-
-      fillHeads();
-
-    },
-
-    ()=>{}
-  );
-
-
-  // Atualizar a grade após sair de um campo em edição
-  document.addEventListener('focusout',()=>{
-
-    if(pend){
-
-      pend = false;
-
-      setTimeout(fillNotes,50);
-
-    }
-
-  });
-
-}
-
-
-init();
-
-</script>
-
-</body>
-</html>
